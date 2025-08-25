@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>교실이 살아있다! 미궁 탈출 게임</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&family=Gowun+Dodum&display=swap');
+
+        :root {
+            --primary-color: #ffffff;
+            --background-color: #1a1a1a;
+            --accent-color: #ff4d4d;
+            --input-bg-color: #333333;
+            --button-bg-color: #4CAF50;
+            --button-hover-color: #45a049;
+            --choice-button-bg: #5c5c5c;
+            --choice-button-hover: #7a7a7a;
+            --font-main: 'Gowun Dodum', sans-serif;
+            --font-special: 'Nanum Myeongjo', serif;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--background-color);
+            color: var(--primary-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            background-image: url('https://www.transparenttextures.com/patterns/dark-matter.png');
+        }
+
+        .game-container {
+            width: 90%;
+            max-width: 800px;
+            height: 95vh;
+            max-height: 600px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 2px solid #444;
+            position: relative;
+        }
+
+        .scene {
+            padding: 40px;
+            text-align: center;
+            display: none;
+            flex-grow: 1;
+            flex-direction: column;
+            justify-content: center;
+            animation: fadeIn 1.5s ease-in-out;
+            overflow-y: auto;
+        }
+
+        .scene.active {
+            display: flex;
+        }
+
+        h2 {
+            font-family: var(--font-special);
+            font-size: 2em;
+            color: var(--accent-color);
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        p {
+            font-size: 1.2em;
+            line-height: 1.8;
+            margin-bottom: 25px;
+        }
+        
+        .special-text {
+            font-family: var(--font-special);
+            font-size: 1.5em;
+            color: #dcdcdc;
+            font-style: italic;
+            border-left: 3px solid var(--accent-color);
+            padding-left: 20px;
+            margin: 30px auto;
+            max-width: 80%;
+        }
+
+        input[type="text"] {
+            width: 80%;
+            padding: 15px;
+            margin-top: 10px;
+            border-radius: 8px;
+            border: 2px solid #555;
+            background-color: var(--input-bg-color);
+            color: var(--primary-color);
+            font-size: 1.1em;
+            font-family: var(--font-main);
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 15px rgba(255, 77, 77, 0.5);
+        }
+
+        .button, .choice-button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.2em;
+            font-family: var(--font-main);
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+        
+        .button {
+            background-color: var(--button-bg-color);
+            color: white;
+        }
+
+        .button:hover {
+            background-color: var(--button-hover-color);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .choice-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .choice-button {
+            background-color: var(--choice-button-bg);
+            color: var(--primary-color);
+            width: 45%;
+        }
+
+        .choice-button:hover {
+            background-color: var(--choice-button-hover);
+             transform: scale(1.05);
+        }
+        
+        .feedback {
+            margin-top: 15px;
+            font-size: 1.1em;
+            color: var(--accent-color);
+            height: 20px;
+            font-weight: bold;
+        }
+        
+        #start-button {
+            font-size: 1.5em;
+            padding: 20px 40px;
+            background-color: var(--accent-color);
+        }
+        
+        #start-button:hover {
+            background-color: #ff2d2d;
+            box-shadow: 0 0 20px rgba(255, 77, 77, 0.7);
+        }
+        
+        .footer {
+            position: absolute;
+            bottom: 10px;
+            right: 20px;
+            font-size: 0.8em;
+            color: #777;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <div id="scene0" class="scene active">
+            <h2>교실이 살아있다!</h2>
+            <p>4학년 2학기 사회 1단원 복습 미궁 탈출 게임</p>
+            <p style="font-size:1em; color:#ccc;">(소리를 켜고 플레이하면 더욱 실감 납니다)</p>
+            <button id="start-button" class="button">게임 시작</button>
+        </div>
+
+        <div id="scene1" class="scene">
+            <h2>#1. 폭풍우 치는 오후</h2>
+            <p>"쏴아아아-"<br>창밖은 마치 하늘에 구멍이라도 뚫린 듯 거센 비가 쏟아지고 있었다.<br>바로 그 때였다. **쾅! 쾅!**</p>
+            <p class="special-text">"너희는... 이 교실의 가장 중요한 것을 잊어버렸다."</p>
+            <button class="button" onclick="nextScene()">계속...</button>
+        </div>
+
+        <div id="scene2" class="scene">
+            <h2>#2. 먼지 쌓인 상자의 속삭임</h2>
+            <p class="special-text">"이 교실의 진짜 주인은 나, '잊혀진 목소리'다. 내가 내는 14개의 문제를 풀어라. 그렇지 못하면... 영원히 나와 함께하게 될 것이다."</p>
+            <p>교실 맨 뒤 사물함에서 낡은 상자가 나타났다. 상자에서는 아주 작은 목소리가 들려왔다.</p>
+            <p>"모두가 주인이 되어 함께 문제를 해결하는 방식... 그게 뭐였더라...?"</p>
+            <div class="feedback" id="feedback-q1"></div>
+            <input type="text" id="answer-q1" placeholder="정답을 입력하세요">
+            <button class="button" onclick="checkAnswer(1, '민주주의')">정답 확인</button>
+        </div>
+
+        <div id="scene3" class="scene">
+            <h2>#3. 인터컴 너머의 슬픔</h2>
+            <p>정답을 외치자 상자가 열리고 녹슨 열쇠가 나타났다. 그 순간, 교실 인터컴에서 슬픔에 잠긴 목소리가 들려왔다.</p>
+            <p class="special-text">"맞아... 하지만 그건 서로를 어떻게 대하는지가 가장 중요해. 누구나 인간으로서 소중한 가치를 지니며, 마땅히 ( ? )받을 권리가 있는데..."</p>
+            <p>빈칸에 들어갈 말은 무엇일까요?</p>
+            <div class="feedback" id="feedback-q2"></div>
+            <input type="text" id="answer-q2" placeholder="정답을 입력하세요">
+            <button class="button" onclick="checkAnswer(2, '존중')">정답 확인</button>
+        </div>
+        
+        <div id="scene4" class="scene">
+            <h2>#4. 선택의 갈림길</h2>
+            <p>교실 앞문이 '딸깍' 소리를 내며 열렸다. 하지만 문 너머 복도는 빛 한 점 없는 어둠에 잠겨 있었다.</p>
+             <p class="special-text">"앞으로는 너희의 선택이 길을 만들고, 운명을 결정할 것이다. 이 어둠을 어떻게 헤쳐 나갈 것이냐?"</p>
+            <div class="choice-container">
+                <button class="choice-button" onclick="makeChoice('A', 5)">A. 용감한 리더 한 명을 정해 빠르게 나아간다.</button>
+                <button class="choice-button" onclick="makeChoice('B', 5)">B. 모두 함께 대화와 토론으로 안전한 방법을 찾는다.</button>
+            </div>
+        </div>
+
+        <div id="scene5" class="scene">
+             <div id="path-a-1" style="display:none;">
+                <h2>#5. 불화의 복도</h2>
+                <p>리더를 따라 복도로 나섰지만, 어둠 속에서 "왜 네 마음대로 해!", "내 생각은 이게 아니야!" 하는 차가운 속삭임이 계속 들려온다. 발걸음이 무거워지는 기분이다.</p>
+            </div>
+            <div id="path-b-1" style="display:none;">
+                <h2>#5. 협동의 복도</h2>
+                <p>모두의 의견을 모아 손을 잡고 함께 복도로 나섰다. 그러자 복도 벽의 비상등이 하나씩 켜지며 길을 밝혀준다. 함께한다는 선택이 어둠을 이겨낼 힘이 되어주었다.</p>
+            </div>
+             <button class="button" onclick="nextScene()">계속...</button>
+        </div>
+
+        <div id="scene6" class="scene">
+            <h2>#6. 끝나지 않는 언쟁</h2>
+            <p>복도 끝, 거대한 게시판이 길을 막고 있다. 게시판에는 두 학생의 형체가 나타나 격렬하게 다투고 있었다. 이 다툼을 멈출 방법은 단 하나뿐이다.</p>
+            <p>"상대방과 의견이 다를 때, 우리는 한쪽의 의견을 무시하는 것이 아니라 ( ? )와 ( ? )으로 서로의 차이를 좁혀나가야 합니다."</p>
+            <div class="feedback" id="feedback-q3"></div>
+            <input type="text" id="answer-q3" placeholder="두 단어를 순서대로 입력하세요 (예: 사랑과 우정)">
+            <button class="button" onclick="checkAnswer(3, ['양보', '타협'])">정답 확인</button>
+        </div>
+        
+        <div id="scene7" class="scene">
+            <h2>#7. 유령들의 선거</h2>
+            <p>게시판이 밀리며 강당 문이 나타났다. 텅 빈 강당은 유령들의 시끄러운 선거 유세로 가득했다.</p>
+            <p>문제 4: 투표를 통해 단체의 대표자를 뽑는 이러한 활동을 무엇이라고 하나요?</p>
+            <div class="feedback" id="feedback-q4"></div>
+            <input type="text" id="answer-q4" placeholder="정답을 입력하세요">
+            <button class="button" onclick="checkMultiAnswer(this, 4, '선거', 5, '다수결')">정답 확인</button>
+            <br>
+            <p>문제 5: 선거에서 더 많은 사람의 선택을 받아 최종적으로 결정하는 원리를 무엇이라고 하나요?</p>
+             <div class="feedback" id="feedback-q5"></div>
+            <input type="text" id="answer-q5" placeholder="정답을 입력하세요">
+            <button class="button" onclick="checkMultiAnswer(this, 5, '다수결', 4, '선거')">정답 확인</button>
+        </div>
+
+        <div id="scene8" class="scene">
+            <h2>#8. 뒤죽박죽 선거 과정</h2>
+            <p>무대 위 스크린의 선거 과정 영상이 뒤죽박죽 엉망이 되었다. 올바른 순서로 바로잡아 혼란을 멈춰라.</p>
+            <p>전교 회장 선거 과정: ( ? ) 구성 → 후보자 ( ? ) → 선거 운동 → 후보자 ( ? ) → ( ? ) → 개표 및 당선인 결정</p>
+            <div class="feedback" id="feedback-q6"></div>
+            <input type="text" id="answer-q6" placeholder="네 단어를 순서대로 입력하세요 (예: 가 나 다 라)">
+            <button class="button" onclick="checkAnswer(6, ['선거관리위원회', '등록', '토론', '투표'])">정답 확인</button>
+        </div>
+
+        <div id="scene9" class="scene">
+            <h2>#9. 더 넓은 세상의 목소리</h2>
+            <p>강당 스크린이 우리 동네 전체를 비춘다. 칠판의 목소리가 강당에 울려 퍼진다.</p>
+            <p class="special-text">"잊힌 목소리는 학교에만 있는 것이 아니다. 너희가 사는 지역 사회에도 도움을 바라는 목소리들이 가득하다."</p>
+            <p>문제 7: 지역 주민이 지역사회의 일을 스스로 결정하고 처리하는 것을 무엇이라고 하나요?</p>
+            <div class="feedback" id="feedback-q7"></div>
+            <input type="text" id="answer-q7" placeholder="정답을 입력하세요">
+            <button class="button" onclick="checkMultiAnswer(this, 7, '주민 자치', 8, '주민 참여')">정답 확인</button>
+            <br>
+            <p>문제 8: 이를 위해, 지역 주민이 주인이 되어 문제 해결 과정에 적극적으로 나서는 것을 무엇이라고 할까요?</p>
+            <div class="feedback" id="feedback-q8"></div>
+            <input type="text" id="answer-q8" placeholder="정답을 입력하세요">
+            <button class="button" onclick="checkMultiAnswer(this, 8, '주민 참여', 7, '주민 자치')">정답 확인</button>
+        </div>
+        
+        <div id="scene10" class="scene">
+            <h2>#10. 누구를 위한 결정인가</h2>
+            <p>스크린에는 낡고 위험해 보이는 놀이터가 비춰진다. 어른들은 놀이터를 없애고 주차장을 만들자고 한다.</p>
+             <p>"이런 문제가 생겼을 때, 우리는 누구의 이익을 가장 먼저, 그리고 가장 중요하게 생각해야 할까?"</p>
+             <p>지역사회의 문제를 해결하려면 특정 몇몇이 아닌, 그곳에 사는 사람 ( ? )의 이익을 생각해야 합니다.</p>
+             <div class="feedback" id="feedback-q9"></div>
+            <input type="text" id="answer-q9" placeholder="정답을 입력하세요">
+            <button class="button" onclick="checkAnswer(9, '지역 주민 모두')">정답 확인</button>
+        </div>
+
+        <div id="scene11" class="scene">
+            <h2>#11. 참여의 갈림길</h2>
+            <p>놀이터 문제를 해결해야 한다. '우리 모두'를 위한 방법을 찾아야 한다. 이번 선택은 동네 전체의 미래에 영향을 줄 것이다.</p>
+            <div class="choice-container">
+                <button class="choice-button" onclick="makeChoice('A', 12)">A. 뜻이 같은 사람들끼리 모여 우리의 뜻을 강하게 알리는 '집회'를 연다.</button>
+                <button class="choice-button" onclick="makeChoice('B', 12)">B. 다양한 의견을 듣기 위해 공공기관에서 여는 공개 회의에 직접 참여한다.</button>
+            </div>
+        </div>
+        
+        <div id="scene12" class="scene">
+             <div id="path-a-2" style="display:none;">
+                <h2>#12. 갈등의 심화</h2>
+                <p>스크린 속에서 학생들이 피켓을 들고 목소리를 높인다. 하지만 찬성과 반대가 날카롭게 맞서며 갈등의 골이 깊어지는 것 같다.</p>
+            </div>
+            <div id="path-b-2" style="display:none;">
+                 <h2>#12. 이해의 시작</h2>
+                <p>스크린 속 주민 센터 회의실. 처음에는 자기주장만 하던 사람들이 점차 서로의 의견을 듣기 시작한다. 문제를 함께 해결하려는 진지한 노력이 엿보인다.</p>
+            </div>
+            <p>참여에는 다양한 방법이 있다. 이 방법들의 정확한 이름을 기억해 내라.</p>
+            <p>문제 10: 다양한 의견을 듣는 공개 회의는?</p>
+            <input type="text" id="answer-q10" placeholder="문제 10 정답">
+            <p>문제 11: 주민이 예산 편성에 참여하는 제도는?</p>
+            <input type="text" id="answer-q11" placeholder="문제 11 정답">
+            <p>문제 12: 사회 전체 이익을 위해 활동하는 시민들의 단체는?</p>
+            <input type="text" id="answer-q12" placeholder="문제 12 정답">
+            <div class="feedback" id="feedback-q10-12"></div>
+            <button class="button" onclick="checkTripleAnswer(10, '공청회', 11, '주민 참여 예산제', 12, '시민 단체')">세 문제 정답 확인</button>
+        </div>
+
+        <div id="scene13" class="scene">
+            <h2>#13. 마지막 한 걸음</h2>
+            <p>스크린 속 놀이터에서는 아이들과 어른들이 함께 웃고 있었다. 그때, 교실 뒤편에서 희망에 찬 마지막 목소리가 들려왔다.</p>
+            <p>문제 13: 여러 사람이 어떤 목적을 위하여 일시적으로 모이는 것을 무엇이라고 하나요?</p>
+            <div class="feedback" id="feedback-q13"></div>
+            <input type="text" id="answer-q13" placeholder="정답을 입력하세요">
+            <button class="button" onclick="checkMultiAnswer(this, 13, '집회', 14, '서명 운동')">정답 확인</button>
+            <br>
+            <p>문제 14: 문서에 직접 이름을 써서 많은 사람들의 동의를 얻어내는 활동은 무엇일까요?</p>
+             <div class="feedback" id="feedback-q14"></div>
+            <input type="text" id="answer-q14" placeholder="정답을 입력하세요">
+            <button class="button" onclick="checkMultiAnswer(this, 14, '서명 운동', 13, '집회')">정답 확인</button>
+        </div>
+
+        <div id="scene14" class="scene">
+            <h2>#14. 목소리의 진짜 이름</h2>
+            <p>마지막 정답을 외치는 순간, 교실의 모든 불이 태양처럼 환하게 켜졌다. 칠판의 글씨가 무지갯빛으로 바뀌며 아름다운 문장을 만들어냈다.</p>
+            <p class="special-text">"고맙다... 너희 덕분에 잊혔던 모든 목소리를 되찾았어. 나는 유령이 아니야. 바로 **민주주의**와 **자치**의 정신이었단다."</p>
+            <button class="button" onclick="nextScene()">계속...</button>
+        </div>
+        
+        <div id="scene15" class="scene">
+            <h2>#15. 에필로그: 열리는 문</h2>
+            <p>'철컥'</p>
+            <p>마치 처음부터 잠긴 적 없다는 듯, 교실 문이 부드럽게 열렸다. 창밖의 폭풍우는 거짓말처럼 그치고, 맑게 갠 하늘에서 쏟아지는 햇살이 교실을 눈부시게 비추고 있었다.</p>
+            <p>우리가 했던 선택의 결과가 교실의 풍경을 바꾸어 놓았다.</p>
+            <button class="button" onclick="showEnding()">결말 보기</button>
+        </div>
+
+        <div id="scene16" class="scene">
+            <div id="ending-b">
+                <h2>#16. 함께 만든 해피엔딩</h2>
+                <p>우리는 미궁을 탈출했을 뿐만 아니라, 눈에 보이지 않는 가장 소중한 것을 되찾았다. 그날 이후 우리 반은 어떤 문제가 생겨도 함께 대화하고 토론하며, 서로 양보하고 타협하는 최고의 교실이 되었다. 교실의 진정한 주인은 어느 한 사람이 아니라, 바로 우리 모두이기 때문이다.</p>
+            </div>
+             <div id="ending-a">
+                <h2>#16. 반쪽짜리 엔딩</h2>
+                <p>우리는 교실에서 나갈 수 있게 되었다. 하지만 교실의 공기는 어딘지 모르게 서먹하고 차가웠다. 비록 몸은 교실을 빠져나왔지만, 우리들 마음속에는 보이지 않는 벽이 생긴 것만 같았다. 진정한 문제 해결은, 교실 밖 지금부터가 시작일지도 모른다.</p>
+            </div>
+            <button class="button" onclick="restartGame()">처음으로</button>
+        </div>
+        
+        <div class="footer">
+            <p>제작자: sharp쌤</p>
+        </div>
+
+    </div>
+
+    <script>
+        let currentScene = 0;
+        let choices = { A: 0, B: 0 };
+        const scenes = document.querySelectorAll('.scene');
+
+        // 사운드 객체
+        const sounds = {
+            start: new Audio('https://www.myinstants.com/media/sounds/dramatic-fanfare.mp3'),
+            doorSlam: new Audio('https://www.myinstants.com/media/sounds/door-slam-1.mp3'),
+            correct: new Audio('https://www.myinstants.com/media/sounds/correct-sound-effect.mp3'),
+            wrong: new Audio('https://www.myinstants.com/media/sounds/error_CD bulunmaktadır.mp3'),
+            choice: new Audio('https://www.myinstants.com/media/sounds/mouse-click-153941.mp3'),
+            ending: new Audio('https://www.myinstants.com/media/sounds/mission-passed-tada-sound.mp3')
+        };
+        
+        function playSound(sound) {
+            sounds[sound].currentTime = 0;
+            sounds[sound].play();
+        }
+
+        document.getElementById('start-button').addEventListener('click', () => {
+            playSound('start');
+            setTimeout(() => playSound('doorSlam'), 1000);
+            goToScene(1);
+        });
+        
+        function goToScene(sceneNumber) {
+            scenes[currentScene].classList.remove('active');
+            scenes[sceneNumber].classList.add('active');
+            currentScene = sceneNumber;
+        }
+        
+        function nextScene() {
+            playSound('choice');
+            goToScene(currentScene + 1);
+        }
+
+        function normalizeAnswer(answer) {
+            return answer.replace(/\s+/g, ''); // 모든 공백 제거
+        }
+
+        function checkAnswer(questionNum, correctAnswer) {
+            const userAnswer = document.getElementById(`answer-q${questionNum}`).value.trim();
+            const feedback = document.getElementById(`feedback-q${questionNum}`);
+            
+            let isCorrect = false;
+            if (Array.isArray(correctAnswer)) {
+                // 여러 단어 답변 처리 (순서 중요)
+                isCorrect = normalizeAnswer(userAnswer) === correctAnswer.map(normalizeAnswer).join('');
+            } else {
+                isCorrect = normalizeAnswer(userAnswer) === normalizeAnswer(correctAnswer);
+            }
+
+            if (isCorrect) {
+                playSound('correct');
+                feedback.textContent = "정답입니다!";
+                setTimeout(() => {
+                    feedback.textContent = "";
+                    nextScene();
+                }, 1500);
+            } else {
+                playSound('wrong');
+                feedback.textContent = "틀렸습니다. 다시 생각해 보세요.";
+            }
+        }
+        
+        // 여러 문제 동시 확인 로직
+        let solvedProblems = {};
+        function checkMultiAnswer(button, qNum, correctAnswer, otherQNum, otherCorrectAnswer) {
+             const userAnswer = document.getElementById(`answer-q${qNum}`).value.trim();
+             const feedback = document.getElementById(`feedback-q${qNum}`);
+             
+             if (normalizeAnswer(userAnswer) === normalizeAnswer(correctAnswer)) {
+                 playSound('correct');
+                 feedback.textContent = "정답입니다!";
+                 button.disabled = true;
+                 solvedProblems[qNum] = true;
+
+                 if (solvedProblems[otherQNum]) {
+                    setTimeout(nextScene, 1500);
+                 }
+             } else {
+                 playSound('wrong');
+                 feedback.textContent = "틀렸습니다.";
+             }
+        }
+
+        function checkTripleAnswer(q1, a1, q2, a2, q3, a3) {
+            const u1 = document.getElementById(`answer-q${q1}`).value.trim();
+            const u2 = document.getElementById(`answer-q${q2}`).value.trim();
+            const u3 = document.getElementById(`answer-q${q3}`).value.trim();
+            const feedback = document.getElementById(`feedback-q${q1}-12`);
+
+            if (normalizeAnswer(u1) === normalizeAnswer(a1) && 
+                normalizeAnswer(u2) === normalizeAnswer(a2) && 
+                normalizeAnswer(u3) === normalizeAnswer(a3)) {
+                playSound('correct');
+                feedback.textContent = "모두 정답입니다!";
+                setTimeout(nextScene, 1500);
+            } else {
+                playSound('wrong');
+                feedback.textContent = "틀린 답이 있습니다. 다시 확인해 보세요.";
+            }
+        }
+
+        function makeChoice(choice, nextSceneNum) {
+            playSound('choice');
+            choices[choice]++;
+            if(currentScene === 4) { // 첫번째 선택
+                document.getElementById('path-a-1').style.display = (choice === 'A') ? 'block' : 'none';
+                document.getElementById('path-b-1').style.display = (choice === 'B') ? 'block' : 'none';
+            }
+            if(currentScene === 11) { // 두번째 선택
+                document.getElementById('path-a-2').style.display = (choice === 'A') ? 'block' : 'none';
+                document.getElementById('path-b-2').style.display = (choice === 'B') ? 'block' : 'none';
+            }
+            goToScene(nextSceneNum);
+        }
+        
+        function showEnding() {
+            playSound('ending');
+            document.getElementById('ending-a').style.display = 'none';
+            document.getElementById('ending-b').style.display = 'none';
+            
+            if(choices.A > choices.B) {
+                 document.getElementById('ending-a').style.display = 'block';
+            } else {
+                 document.getElementById('ending-b').style.display = 'block';
+            }
+            goToScene(16);
+        }
+        
+        function restartGame() {
+            choices = { A: 0, B: 0 };
+            solvedProblems = {};
+            const inputs = document.querySelectorAll('input[type="text"]');
+            inputs.forEach(input => input.value = '');
+            const buttons = document.querySelectorAll('.button, .choice-button');
+            buttons.forEach(button => button.disabled = false);
+            goToScene(0);
+        }
+
+    </script>
+</body>
+</html>
